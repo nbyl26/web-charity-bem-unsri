@@ -144,25 +144,38 @@ flowchart LR
 ## 4. Kebutuhan Non-Fungsional (Non-Functional Requirements - NFR)
 
 ```mermaid
-mindmap
-  root((NFR Platform))
-    Performa & Kecepatan
-      Waktu respon API < 300 ms
-      Waktu muat halaman mobile < 1.5 detik
-      Dukungan koneksi internet minim 3G
-    Keamanan & Integritas
-      Verifikasi Signature SHA512 Webhook
-      Sanitasi Input Doa Anti-XSS
-      Rate Limiting 10 req/menit per IP
-      Proteksi Brute-Force Login Admin
-    Ketersediaan & Keandalan
-      Zero Double Settlement Idempotency
-      Uptime target 99.5 persen
-      Database Transaction Atomic Locks
-    Kemudahan Penggunaan
-      Alur donasi maksimal 3 klik
-      Mobile-first 90 persen akses ponsel
-      Bebas registrasi akun donatur
+flowchart TD
+    Root["Kebutuhan Non-Fungsional (NFR)"]
+
+    subgraph Perf["⚡ Performa & Kecepatan"]
+        P1["Waktu respons API < 300 ms"]
+        P2["Waktu muat halaman mobile < 1.5 detik"]
+        P3["Dukungan koneksi internet minim 3G"]
+    end
+
+    subgraph Sec["🛡️ Keamanan & Integritas"]
+        S1["Verifikasi Signature SHA512 Webhook"]
+        S2["Sanitasi Input Doa Anti-XSS"]
+        S3["Rate Limiting 10 req/menit per IP"]
+        S4["Proteksi Brute-Force Login Admin"]
+    end
+
+    subgraph Rel["🔄 Ketersediaan & Keandalan"]
+        R1["Zero Double Settlement (Idempotency)"]
+        R2["Uptime target 99.5%"]
+        R3["Database Transaction Atomic Locks"]
+    end
+
+    subgraph Usab["📱 Kemudahan Penggunaan"]
+        U1["Alur donasi maksimal 3 klik"]
+        U2["Mobile-first (90% akses ponsel)"]
+        U3["Bebas registrasi akun donatur"]
+    end
+
+    Root --> Perf
+    Root --> Sec
+    Root --> Rel
+    Root --> Usab
 ```
 
 ### NFR-1: Performa & Efisiensi (Performance)
