@@ -50,7 +50,7 @@ flowchart TD
     end
 
     subgraph Storage["Penyimpanan Data"]
-        Database[("PostgreSQL / MySQL\nRelational Database")]
+        Database[("MySQL / MariaDB\nRelational Database")]
     end
 
     Donatur --> UI_Home

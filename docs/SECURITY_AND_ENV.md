@@ -19,9 +19,11 @@ APP_URL=http://localhost:5000
 FRONTEND_URL=http://localhost:3000
 
 # ==========================================
-# BASIS DATA (PostgreSQL)
+# BASIS DATA (MySQL - Kompatibel XAMPP, Laragon, & VPS)
 # ==========================================
-DATABASE_URL="postgresql://postgres:password123@localhost:5432/sosmas_charity_db?schema=public"
+# Default XAMPP Windows (tanpa password): mysql://root:@localhost:3306/sosmas_charity_db
+# Di VPS Linux: mysql://user:password@localhost:3306/sosmas_charity_db
+DATABASE_URL="mysql://root:@localhost:3306/sosmas_charity_db"
 
 # ==========================================
 # AUTENTIKASI ADMIN (JWT)

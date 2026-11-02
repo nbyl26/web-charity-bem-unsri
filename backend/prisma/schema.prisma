@@ -1,0 +1,127 @@
+// Prisma Schema - Sosmas Emergency Fundraising System
+// Database: MySQL (Kompatibel dengan XAMPP, Laragon, & VPS Production)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String     @db.VarChar(100)
+  email        String     @unique @db.VarChar(150)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  role         String     @default("admin_sosmas") @db.VarChar(30)
+  campaigns    Campaign[]
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Campaign {
+  id              String           @id @default(uuid())
+  title           String           @db.VarChar(200)
+  slug            String           @unique @db.VarChar(220)
+  category        String           @db.VarChar(50) // tanggap_darurat, humanity_visit, bencana, sosial
+  summary         String           @db.Text
+  description     String           @db.Text
+  targetAmount    Decimal          @map("target_amount") @db.Decimal(15, 2)
+  collectedAmount Decimal          @default(0.00) @map("collected_amount") @db.Decimal(15, 2)
+  donorCount      Int              @default(0) @map("donor_count")
+  bannerImageUrl  String           @map("banner_image_url") @db.VarChar(255)
+  startDate       DateTime         @map("start_date") @db.Date
+  endDate         DateTime         @map("end_date") @db.Date
+  status          String           @default("active") @db.VarChar(20) // active, completed, archived
+  isEmergency     Boolean          @default(false) @map("is_emergency")
+  createdById     String?          @map("created_by")
+  createdBy       User?            @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  donations       Donation[]
+  updates         CampaignUpdate[]
+  disbursements   Disbursement[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  @@index([slug])
+  @@index([status])
+  @@index([isEmergency])
+  @@map("campaigns")
+}
+
+model Donation {
+  id                 String       @id @default(uuid())
+  orderId            String       @unique @map("order_id") @db.VarChar(60) // DON-YYYYMMDD-XXXXX
+  campaignId         String       @map("campaign_id")
+  campaign           Campaign     @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  donorName          String       @map("donor_name") @db.VarChar(100)
+  isAnonymous        Boolean      @default(false) @map("is_anonymous")
+  donorEmail         String?      @map("donor_email") @db.VarChar(150)
+  donorPhone         String?      @map("donor_phone") @db.VarChar(25)
+  amount             Decimal      @db.Decimal(15, 2)
+  prayerMessage      String?      @map("prayer_message") @db.Text
+  paymentMethod      String       @map("payment_method") @db.VarChar(40) // QRIS, BCA_VA, MANUAL_BSI, dll
+  paymentStatus      String       @default("PENDING") @map("payment_status") @db.VarChar(25) // PENDING, PAID, WAITING_VERIFICATION, EXPIRED, REJECTED
+  paymentReferenceId String?      @map("payment_reference_id") @db.VarChar(150)
+  paymentTokenOrUrl  String?      @map("payment_token_or_url") @db.Text
+  proofImageUrl      String?      @map("proof_image_url") @db.VarChar(255)
+  verifiedById       String?      @map("verified_by")
+  verifiedAt         DateTime?    @map("verified_at")
+  rejectionReason    String?      @map("rejection_reason") @db.VarChar(255)
+  paidAt             DateTime?    @map("paid_at")
+  expiresAt          DateTime     @map("expires_at")
+  paymentLogs        PaymentLog[]
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([campaignId])
+  @@index([paymentStatus])
+  @@index([createdAt])
+  @@map("donations")
+}
+
+model CampaignUpdate {
+  id          String   @id @default(uuid())
+  campaignId  String   @map("campaign_id")
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title       String   @db.VarChar(200)
+  content     String   @db.Text
+  imageUrl    String?  @map("image_url") @db.VarChar(255)
+  publishedAt DateTime @default(now()) @map("published_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([campaignId])
+  @@map("campaign_updates")
+}
+
+model Disbursement {
+  id               String   @id @default(uuid())
+  campaignId       String   @map("campaign_id")
+  campaign         Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title            String   @db.VarChar(200)
+  amountSpent      Decimal  @map("amount_spent") @db.Decimal(15, 2)
+  distributionDate DateTime @map("distribution_date") @db.Date
+  receiptImageUrl  String   @map("receipt_image_url") @db.VarChar(255)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([campaignId])
+  @@map("disbursements")
+}
+
+model PaymentLog {
+  id         String    @id @default(uuid())
+  donationId String?   @map("donation_id")
+  donation   Donation? @relation(fields: [donationId], references: [id], onDelete: SetNull)
+  orderId    String?   @map("order_id") @db.VarChar(60)
+  eventType  String    @map("event_type") @db.VarChar(50)
+  rawPayload Json      @map("raw_payload")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@map("payment_logs")
+}

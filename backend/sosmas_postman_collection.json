@@ -1,0 +1,336 @@
+{
+  "info": {
+    "_postman_id": "c7a8b9d0-1234-5678-9abc-def012345678",
+    "name": "Sosmas Emergency Fundraising API (BEM KM Unsri)",
+    "description": "Koleksi API Lengkap untuk Pengembangan & Pengujian Sistem Galang Dana Sosmas BEM Unsri.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "lastOrderId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. System & Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Stats Overview (Home Impact)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/stats/overview"
+          }
+        },
+        {
+          "name": "Recent Prayers (Home Ticker)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/prayers/recent?limit=6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Auth (Admin Panitia)",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data.token) {",
+                  "    pm.collectionVariables.set('adminToken', json.data.token);",
+                  "    console.log('Token otomatis tersimpan:', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"departmentsosmas26@gmail.com\",\n  \"password\": \"admin_sosmas_unsri_2026\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Campaigns",
+      "item": [
+        {
+          "name": "List All Campaigns",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/campaigns?page=1&limit=6"
+          }
+        },
+        {
+          "name": "Detail Campaign by Slug",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/campaigns/tanggap-bencana-banjir-muratara"
+          }
+        },
+        {
+          "name": "Admin Create Campaign",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Aksi Solidaritas Kebakaran Pemukiman Gandus\",\n  \"category\": \"bencana\",\n  \"summary\": \"Bantuan sandang dan pangan darurat untuk 30 kepala keluarga.\",\n  \"description\": \"Kebakaran hebat melanda pemukiman warga di Gandus. BEM Unsri membuka donasi...\",\n  \"targetAmount\": 20000000,\n  \"bannerImageUrl\": \"https://images.unsplash.com/photo-1547683905-f686c993aae5\",\n  \"startDate\": \"2026-11-02\",\n  \"endDate\": \"2026-11-25\",\n  \"isEmergency\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/campaigns"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Donations (Alur 3-Klik)",
+      "item": [
+        {
+          "name": "Create 3-Click Donation (QRIS)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data.order_id) {",
+                  "    pm.collectionVariables.set('lastOrderId', json.data.order_id);",
+                  "    console.log('Order ID tersimpan:', json.data.order_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"campaign_id\": \"c33d4f6a-839d-4360-9b81-eaeafdfbcfeb\",\n  \"amount\": 50000,\n  \"donor_name\": \"M. Fatih Rabbani\",\n  \"is_anonymous\": false,\n  \"donor_email\": \"fatih.rabbani@gmail.com\",\n  \"donor_phone\": \"081234567890\",\n  \"prayer_message\": \"Semoga bantuan ini membawa berkah untuk saudara di Muratara.\",\n  \"payment_method\": \"QRIS\"\n}"
+            },
+            "url": "{{baseUrl}}/donations"
+          }
+        },
+        {
+          "name": "Check Donation Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/donations/{{lastOrderId}}/status"
+          }
+        },
+        {
+          "name": "Download E-Certificate (Vector SVG)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/donations/{{lastOrderId}}/certificate.svg"
+          }
+        },
+        {
+          "name": "Get E-Certificate Data JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/donations/{{lastOrderId}}/receipt"
+          }
+        },
+        {
+          "name": "Track Donation Self-Service",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/donations/track?query=081234567890"
+          }
+        },
+        {
+          "name": "Upload Manual Transfer Proof",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proof_image_url\": \"http://localhost:5000/uploads/dummy-proof.png\"\n}"
+            },
+            "url": "{{baseUrl}}/donations/{{lastOrderId}}/proof"
+          }
+        },
+        {
+          "name": "Admin View All Donations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/donations?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Admin Export Donasi ke CSV (LPJ)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/donations/export"
+          }
+        },
+        {
+          "name": "Admin Verify Manual Donation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_approved\": true,\n  \"rejection_reason\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/donations/{{lastOrderId}}/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Payment Simulator & Webhook",
+      "item": [
+        {
+          "name": "Simulate Payment Success (Sandbox)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/payments/simulate-success/{{lastOrderId}}"
+          }
+        },
+        {
+          "name": "Gateway Webhook Settlement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{lastOrderId}}\",\n  \"transaction_status\": \"settlement\",\n  \"status_code\": \"200\",\n  \"gross_amount\": \"50000.00\",\n  \"signature_key\": \"sandbox-bypass\",\n  \"payment_type\": \"qris\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/webhook"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. File Upload & Transparency",
+      "item": [
+        {
+          "name": "Upload Bukti Gambar",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/upload"
+          }
+        },
+        {
+          "name": "Get Transparency Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/campaigns/tanggap-bencana-banjir-muratara/reports"
+          }
+        },
+        {
+          "name": "Get Field Updates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/campaigns/tanggap-bencana-banjir-muratara/updates"
+          }
+        }
+      ]
+    }
+  ]
+}
