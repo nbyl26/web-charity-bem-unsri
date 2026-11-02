@@ -10,10 +10,11 @@ Dokumen ini disusun sebagai panduan menyeluruh sebelum memasuki fase *coding*, m
 
 | Dokumen | Deskripsi | Target Pembaca |
 |---|---|---|
-| [1. Desain Database & ERD](./DATABASE_DESIGN.md) | Rancangan skema tabel, tipe data, indeks, relasi, dan diagram ERD visual. | Backend, Database Admin |
-| [2. Spesifikasi Kontrak API](./API_SPECIFICATION.md) | Spesifikasi lengkap endpoint REST API publik & admin (Request, Response, Status Code). | Backend, Frontend |
-| [3. Alur Pembayaran & Webhook](./PAYMENT_AND_WEBHOOK_FLOW.md) | Sequence diagram alur donasi 3-klik, mesin status pembayaran, dan penanganan webhook. | Backend, Payment Integrator |
-| [4. Keamanan & Konfigurasi Lingkungan](./SECURITY_AND_ENV.md) | Standar keamanan (CORS, Anti-XSS, Idempotency) dan daftar variabel `.env`. | Backend, DevOps |
+| [1. Kebutuhan Fungsional & Non-Fungsional (SRS)](./FUNCTIONAL_REQUIREMENTS.md) | Daftar lengkap kebutuhan fungsional (FR), non-fungsional (NFR), Use Case Diagram, & prioritas MoSCoW. | Backend, Frontend, PM/PO |
+| [2. Desain Database & ERD](./DATABASE_DESIGN.md) | Rancangan skema tabel, tipe data, indeks, relasi, dan diagram ERD visual. | Backend, Database Admin |
+| [3. Spesifikasi Kontrak API](./API_SPECIFICATION.md) | Spesifikasi lengkap endpoint REST API publik & admin (Request, Response, Status Code). | Backend, Frontend |
+| [4. Alur Pembayaran & Webhook](./PAYMENT_AND_WEBHOOK_FLOW.md) | Sequence diagram alur donasi 3-klik, mesin status pembayaran, dan penanganan webhook. | Backend, Payment Integrator |
+| [5. Keamanan & Konfigurasi Lingkungan](./SECURITY_AND_ENV.md) | Standar keamanan (CORS, Anti-XSS, Idempotency) dan daftar variabel `.env`. | Backend, DevOps |
 
 ---
 
