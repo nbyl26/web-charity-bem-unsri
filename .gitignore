@@ -34,3 +34,8 @@ backups/
 uploads/
 
 .DS_Store
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
