@@ -100,3 +100,4 @@ export function PrayerWallStream({ prayers }: PrayerWallStreamProps) {
     </section>
   );
 }
+

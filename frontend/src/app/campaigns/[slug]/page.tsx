@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { formatRupiah, calculatePercentage, getCategoryLabel } from "@/lib/utils";
 import { CampaignTabs } from "@/components/campaign/CampaignTabs";
+import { CampaignDetailInteractive } from "@/components/campaign/CampaignDetailInteractive";
 import type { CampaignDetail, CampaignUpdateItem, DisbursementItem, PrayerWallItem } from "@/types";
 
 interface CampaignDetailPageProps {
@@ -21,7 +22,7 @@ interface CampaignDetailPageProps {
   };
 }
 
-export const revalidate = 10;
+export const dynamic = "force-dynamic";
 
 export default async function CampaignDetailPage({
   params,
@@ -260,35 +261,8 @@ Mari ulurkan tangan dan satukan kepedulian bersama BEM KM Unsri. Setiap rupiah b
                 </div>
               </div>
 
-              {/* Primary Donation Action Button */}
-              <div className="mt-6 space-y-3">
-                <Link
-                  href={`#donasi`}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sosmas-amber py-4 text-base font-bold text-sosmas-purple-deep shadow-cta transition-all hover:bg-sosmas-amber-hover hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <Heart className="h-5 w-5 fill-sosmas-purple-deep" />
-                  Donasi Sekarang (3-Klik)
-                </Link>
-
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
-                  onClick={() => {
-                    if (navigator.share) {
-                      navigator.share({
-                        title: campaign?.title,
-                        url: window.location.href,
-                      });
-                    } else {
-                      navigator.clipboard.writeText(window.location.href);
-                      alert("Tautan kampanye berhasil disalin!");
-                    }
-                  }}
-                >
-                  <Share2 className="h-4 w-4 text-sosmas-purple" />
-                  Bagikan ke WhatsApp & IG Story
-                </button>
-              </div>
+              {/* Interactive Donation Action Box & Modal */}
+              <CampaignDetailInteractive campaign={campaign} />
 
               {/* Trust Callout */}
               <div className="mt-6 rounded-2xl bg-slate-50 p-3.5 text-center text-[11px] text-slate-500">
@@ -298,23 +272,7 @@ Mari ulurkan tangan dan satukan kepedulian bersama BEM KM Unsri. Setiap rupiah b
           </div>
         </div>
       </div>
-
-      {/* Sticky Bottom Bar for Mobile Screen Donors */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
-        <div>
-          <p className="text-[10px] text-slate-500">Terkumpul</p>
-          <p className="text-sm font-bold text-slate-900">
-            {formatRupiah(campaign.collected_amount)} ({percentage}%)
-          </p>
-        </div>
-        <Link
-          href={`#donasi`}
-          className="inline-flex items-center justify-center rounded-xl bg-sosmas-amber px-6 py-2.5 text-xs font-bold text-sosmas-purple-deep shadow-cta"
-        >
-          <Heart className="mr-1.5 h-4 w-4 fill-sosmas-purple-deep" />
-          Donasi Sekarang
-        </Link>
-      </div>
     </div>
   );
 }
+

@@ -7,8 +7,8 @@ import { PrayerWallStream } from "@/components/home/PrayerWallStream";
 import { ShieldCheck, Receipt, Award, Users } from "lucide-react";
 import type { CampaignListItem, OverviewStats, PrayerWallItem } from "@/types";
 
-// Dynamic revalidation per 15s for live fundraising
-export const revalidate = 15;
+// Dynamic rendering for live fundraising
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   let campaigns: CampaignListItem[] = [];
@@ -178,3 +178,4 @@ export default async function HomePage() {
     </div>
   );
 }
+

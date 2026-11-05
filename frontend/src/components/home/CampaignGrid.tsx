@@ -79,3 +79,4 @@ export function CampaignGrid({ initialCampaigns }: CampaignGridProps) {
     </section>
   );
 }
+

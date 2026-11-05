@@ -57,3 +57,4 @@ export function getCategoryLabel(category: string): string {
       return "Kemanusiaan";
   }
 }
+
