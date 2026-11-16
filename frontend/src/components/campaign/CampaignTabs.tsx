@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  FileText,
-  Radio,
-  Receipt,
-  MessageSquareHeart,
-  Calendar,
-  ExternalLink,
-  ShieldAlert,
-} from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import type {
   CampaignDetail,
   CampaignUpdateItem,
@@ -17,6 +9,7 @@ import type {
   PrayerWallItem,
 } from "@/types";
 import { formatRupiah, formatDate } from "@/lib/utils";
+import { SongketStar } from "@/components/brand/Songket";
 
 interface CampaignTabsProps {
   campaign: CampaignDetail;
@@ -25,64 +18,44 @@ interface CampaignTabsProps {
   prayers: PrayerWallItem[];
 }
 
-export function CampaignTabs({
-  campaign,
-  updates,
-  disbursements,
-  prayers,
-}: CampaignTabsProps) {
-  const [activeTab, setActiveTab] = useState<
-    "story" | "updates" | "transparency" | "prayers"
-  >("story");
-  const [selectedReceipt, setSelectedReceipt] = useState<string | null>(null);
+type TabId = "story" | "updates" | "transparency" | "prayers";
 
-  const tabs = [
-    { id: "story", label: "Cerita", count: null, icon: FileText },
-    {
-      id: "updates",
-      label: "Kabar Lapangan",
-      count: updates.length,
-      icon: Radio,
-    },
-    {
-      id: "transparency",
-      label: "Transparansi Dana",
-      count: disbursements.length,
-      icon: Receipt,
-    },
-    {
-      id: "prayers",
-      label: "Dinding Doa",
-      count: prayers.length,
-      icon: MessageSquareHeart,
-    },
+export function CampaignTabs({ campaign, updates, disbursements, prayers }: CampaignTabsProps) {
+  const [activeTab, setActiveTab] = useState<TabId>("story");
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+
+  const tabs: { id: TabId; label: string; count: number | null }[] = [
+    { id: "story", label: "Cerita", count: null },
+    { id: "updates", label: "Kabar Lapangan", count: updates.length },
+    { id: "transparency", label: "Transparansi", count: disbursements.length },
+    { id: "prayers", label: "Doa", count: prayers.length },
   ];
 
+  const totalSpent = disbursements.reduce((acc, d) => acc + d.amount_spent, 0);
+
   return (
-    <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white shadow-card">
-      {/* Tab Navigation Headers */}
-      <div className="flex border-b border-slate-200 overflow-x-auto">
+    <div className="mt-12">
+      {/* Tab header */}
+      <div className="flex gap-1 overflow-x-auto border-b-2 border-sosmas-purple-deep" role="tablist">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = activeTab === tab.id;
+          const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 border-b-2 px-6 py-4 text-sm font-bold whitespace-nowrap transition-all ${
-                isActive
-                  ? "border-sosmas-purple text-sosmas-purple bg-purple-50/50"
-                  : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`-mb-0.5 flex shrink-0 items-center gap-2 rounded-t-lg border-2 px-5 py-3 text-sm font-extrabold uppercase tracking-wide transition ${
+                active
+                  ? "border-sosmas-purple-deep border-b-sosmas-cream bg-sosmas-cream text-sosmas-purple-deep"
+                  : "border-transparent text-sosmas-ink/50 hover:text-sosmas-purple-deep"
               }`}
             >
-              <Icon className="h-4 w-4" />
-              <span>{tab.label}</span>
+              {tab.label}
               {tab.count !== null && tab.count > 0 && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    isActive
-                      ? "bg-sosmas-purple text-white"
-                      : "bg-slate-100 text-slate-600"
+                  className={`rounded px-1.5 py-0.5 text-[10px] ${
+                    active ? "bg-sosmas-amber text-sosmas-purple-deep" : "bg-sosmas-purple-deep/10"
                   }`}
                 >
                   {tab.count}
@@ -93,227 +66,168 @@ export function CampaignTabs({
         })}
       </div>
 
-      {/* Tab Contents */}
-      <div className="p-6 sm:p-8">
-        {/* 1. CERITA TAB */}
+      <div className="pt-8">
+        {/* CERITA */}
         {activeTab === "story" && (
-          <div className="prose prose-slate max-w-none">
-            <h3 className="text-xl font-bold text-slate-900">
-              Tentang Program Penggalangan Dana Ini
-            </h3>
-            <div className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+          <div>
+            <p className="subhead text-2xl text-sosmas-maroon">Tentang program ini</p>
+            <div className="mt-4 whitespace-pre-line text-[15px] leading-[1.8] text-sosmas-ink/80">
               {campaign.description || campaign.summary}
             </div>
-
-            <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50/70 p-5">
-              <div className="flex items-start gap-3">
-                <ShieldAlert className="h-5 w-5 text-sosmas-amber-dark shrink-0 mt-0.5" />
-                <div className="text-xs text-amber-900">
-                  <span className="font-bold">Komitmen Keaslian:</span> Seluruh
-                  bantuan dana dikelola oleh Departemen Sosial Masyarakat BEM KM
-                  Universitas Sriwijaya berkoordinasi dengan BPBD dan pemerintah
-                  daerah setempat. Bukti nota kuitansi dapat diakses pada tab
-                  &quot;Transparansi Dana&quot;.
-                </div>
-              </div>
+            <div className="mt-10 flex gap-4 rounded-xl border-2 border-sosmas-purple-deep bg-white p-5">
+              <SongketStar className="h-10 w-10 shrink-0" />
+              <p className="text-sm leading-relaxed text-sosmas-ink/75">
+                <span className="font-extrabold text-sosmas-purple-deep">Komitmen amanah. </span>
+                Dana dikelola Departemen Sosial Masyarakat BEM KM Universitas
+                Sriwijaya berkoordinasi dengan BPBD dan pemerintah setempat.
+                Bukti nota bisa dicek di tab Transparansi.
+              </p>
             </div>
           </div>
         )}
 
-        {/* 2. KABAR LAPANGAN (UPDATES) TAB */}
-        {activeTab === "updates" && (
-          <div className="space-y-8">
-            {updates.length > 0 ? (
-              <div className="relative border-l-2 border-purple-200 ml-4 pl-6 space-y-8">
-                {updates.map((update) => (
-                  <div key={update.id} className="relative group">
-                    {/* Timeline bullet */}
-                    <div className="absolute -left-[31px] top-1.5 h-4 w-4 rounded-full border-2 border-white bg-sosmas-purple shadow" />
+        {/* KABAR LAPANGAN */}
+        {activeTab === "updates" &&
+          (updates.length > 0 ? (
+            <ol className="relative ml-3 space-y-12 border-l-2 border-dashed border-sosmas-purple-deep/30 pl-8">
+              {updates.map((u) => (
+                <li key={u.id} className="relative">
+                  <SongketStar className="absolute -left-[45px] top-0 h-6 w-6" withAccents={false} />
+                  <p className="eyebrow text-sosmas-maroon">{formatDate(u.published_at)}</p>
+                  <h4 className="headline mt-2 text-2xl text-sosmas-purple-deep">{u.title}</h4>
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-sosmas-ink/75">
+                    {u.content}
+                  </p>
+                  {u.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setLightbox({ src: u.image_url!, alt: u.title })}
+                      className="group mt-5 block w-full overflow-hidden rounded-xl border-2 border-sosmas-purple-deep"
+                    >
+                      <img
+                        src={u.image_url}
+                        alt={u.title}
+                        className="max-h-[420px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <EmptyState
+              title="Belum ada kabar lapangan"
+              body="Relawan akan membagikan foto dan perkembangan penyaluran di sini."
+            />
+          ))}
 
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>{formatDate(update.published_at)}</span>
-                    </div>
-
-                    <h4 className="mt-1 text-base font-bold text-slate-900">
-                      {update.title}
-                    </h4>
-
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 whitespace-pre-line">
-                      {update.content}
-                    </p>
-
-                    {update.image_url && (
-                      <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
-                        <img
-                          src={update.image_url}
-                          alt={update.title}
-                          className="max-h-96 w-full object-cover"
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="py-12 text-center text-slate-500">
-                <Radio className="mx-auto h-8 w-8 text-slate-300" />
-                <p className="mt-2 font-bold text-sm">Belum Ada Kabar Lapangan Baru</p>
-                <p className="text-xs">
-                  Relawan kami akan segera membagikan laporan perkembangan penyaluran di sini.
-                </p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 3. TRANSPARANSI DANA & NOTA BELANJA TAB */}
+        {/* TRANSPARANSI */}
         {activeTab === "transparency" && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4 border border-slate-200">
+            <div className="flex flex-col justify-between gap-3 rounded-xl bg-sosmas-purple-deep p-6 text-sosmas-cream sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs text-slate-500">Total Pengeluaran Tersalurkan</p>
-                <p className="text-xl font-extrabold text-sosmas-purple-deep">
-                  {formatRupiah(
-                    disbursements.reduce((acc, curr) => acc + curr.amount_spent, 0)
-                  )}
-                </p>
+                <p className="eyebrow text-sosmas-cream/60">Total tersalurkan</p>
+                <p className="headline mt-1 text-4xl text-sosmas-amber">{formatRupiah(totalSpent)}</p>
               </div>
-              <div className="text-xs text-emerald-700 bg-emerald-100 rounded-full px-3 py-1 font-semibold inline-flex items-center self-start sm:self-center">
-                ✓ Diaudit dan Terverifikasi oleh Panitia BEM
-              </div>
+              <p className="text-xs text-sosmas-cream/70">
+                {disbursements.length} laporan pencairan · diverifikasi panitia
+              </p>
             </div>
 
             {disbursements.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
-                    <tr>
-                      <th className="py-3 px-4 rounded-l-xl">Tanggal</th>
-                      <th className="py-3 px-4">Deskripsi Belanja</th>
-                      <th className="py-3 px-4">Nominal</th>
-                      <th className="py-3 px-4 rounded-r-xl">Bukti Kuitansi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {disbursements.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50/80">
-                        <td className="py-3.5 px-4 font-medium text-slate-500">
-                          {formatDate(item.distribution_date)}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
-                          {item.title}
-                          {item.notes && (
-                            <p className="text-[11px] font-normal text-slate-500 mt-0.5">
-                              {item.notes}
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4 font-bold text-slate-900 whitespace-nowrap">
-                          {formatRupiah(item.amount_spent)}
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <button
-                            onClick={() => setSelectedReceipt(item.receipt_image_url)}
-                            className="inline-flex items-center gap-1 font-bold text-sosmas-purple hover:underline"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Lihat Nota
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="py-12 text-center text-slate-500">
-                <Receipt className="mx-auto h-8 w-8 text-slate-300" />
-                <p className="mt-2 font-bold text-sm">Belum Ada Pencairan Dana</p>
-                <p className="text-xs">
-                  Dana yang terkumpul akan dicairkan bertahap dan nota pembelanjaan diunggah ke sini.
-                </p>
-              </div>
-            )}
-
-            {/* Lightbox Modal for Receipt Zoom */}
-            {selectedReceipt && (
-              <div
-                className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-                onClick={() => setSelectedReceipt(null)}
-              >
-                <div
-                  className="relative max-h-[90vh] max-w-2xl overflow-hidden rounded-2xl bg-white p-2"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <img
-                    src={selectedReceipt}
-                    alt="Bukti Nota Kuitansi"
-                    className="max-h-[80vh] w-full object-contain rounded-xl"
-                  />
-                  <div className="mt-3 flex justify-end">
-                    <button
-                      onClick={() => setSelectedReceipt(null)}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800"
-                    >
-                      Tutup
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* 4. DINDING DOA TAB */}
-        {activeTab === "prayers" && (
-          <div className="space-y-4">
-            {prayers.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {prayers.map((prayer) => (
-                  <div
-                    key={prayer.id}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sosmas-purple text-[10px] font-bold text-sosmas-amber">
-                          {prayer.is_anonymous
-                            ? "HA"
-                            : prayer.donor_name.substring(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-slate-900">
-                            {prayer.is_anonymous ? "Hamba Allah" : prayer.donor_name}
-                          </p>
-                          <p className="text-[10px] text-emerald-600 font-semibold">
-                            Berdonasi {formatRupiah(prayer.amount)}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-[10px] text-slate-400">
-                        {formatDate(prayer.donated_at)}
-                      </span>
+              <ul className="divide-y-2 divide-dashed divide-sosmas-purple-deep/15 rounded-xl border-2 border-sosmas-purple-deep bg-white">
+                {disbursements.map((d) => (
+                  <li key={d.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-xs text-sosmas-ink/50">{formatDate(d.distribution_date)}</p>
+                      <p className="mt-0.5 font-extrabold text-sosmas-ink">{d.title}</p>
+                      {d.notes && <p className="mt-1 text-xs text-sosmas-ink/60">{d.notes}</p>}
                     </div>
-                    <p className="mt-3 text-xs italic text-slate-600 leading-relaxed">
-                      &ldquo;{prayer.prayer_message || "Semoga lekas pulih dan berkah untuk semua."}&rdquo;
-                    </p>
-                  </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      <span className="headline text-xl text-sosmas-purple-deep">
+                        {formatRupiah(d.amount_spent)}
+                      </span>
+                      <button
+                        onClick={() => setLightbox({ src: d.receipt_image_url, alt: `Nota: ${d.title}` })}
+                        className="inline-flex items-center gap-1 rounded-md border-2 border-sosmas-purple-deep px-3 py-1.5 text-xs font-bold uppercase text-sosmas-purple-deep transition hover:bg-sosmas-amber"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        Nota
+                      </button>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="py-12 text-center text-slate-500">
-                <MessageSquareHeart className="mx-auto h-8 w-8 text-slate-300" />
-                <p className="mt-2 font-bold text-sm">Jadilah Yang Pertama Mendoakan</p>
-                <p className="text-xs">
-                  Klik tombol donasi dan sampaikan pesan doa tulus Anda untuk para korban.
-                </p>
-              </div>
+              <EmptyState
+                title="Belum ada pencairan"
+                body="Dana dicairkan bertahap dan setiap nota belanja akan diunggah di sini."
+              />
             )}
           </div>
         )}
+
+        {/* DOA */}
+        {activeTab === "prayers" &&
+          (prayers.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {prayers.map((p) => (
+                <figure key={p.id} className="rounded-xl border-2 border-sosmas-purple-deep/15 bg-white p-5">
+                  <blockquote className="text-sm leading-relaxed text-sosmas-ink/80">
+                    &ldquo;{p.prayer_message || "Semoga lekas pulih dan berkah untuk semua."}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-4 flex items-end justify-between">
+                    <span className="subhead text-xl text-sosmas-maroon">
+                      {p.is_anonymous ? "Hamba Allah" : p.donor_name}
+                    </span>
+                    <span className="text-right text-[11px] text-sosmas-ink/50">
+                      <span className="block font-bold text-sosmas-purple">{formatRupiah(p.amount)}</span>
+                      {formatDate(p.donated_at)}
+                    </span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Jadilah yang pertama mendoakan"
+              body="Tulis doa tulusmu saat berdonasi untuk saudara kita."
+            />
+          ))}
       </div>
+
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            onClick={() => setLightbox(null)}
+            className="absolute right-4 top-4 rounded-md border-2 border-sosmas-cream/40 p-2 text-sosmas-cream hover:text-sosmas-amber"
+            aria-label="Tutup"
+          >
+            <X className="h-5 w-5" />
+          </button>
+          <img
+            src={lightbox.src}
+            alt={lightbox.alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-full rounded-lg object-contain"
+          />
+        </div>
+      )}
     </div>
   );
 }
 
+function EmptyState({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="flex flex-col items-center rounded-xl border-2 border-dashed border-sosmas-purple-deep/20 py-14 text-center">
+      <SongketStar className="h-10 w-10 opacity-60" />
+      <p className="headline mt-4 text-xl text-sosmas-purple-deep">{title}</p>
+      <p className="mt-1 max-w-sm text-sm text-sosmas-ink/60">{body}</p>
+    </div>
+  );
+}

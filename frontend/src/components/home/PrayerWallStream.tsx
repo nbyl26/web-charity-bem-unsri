@@ -1,103 +1,75 @@
 import React from "react";
-import { MessageSquareHeart, Heart, Sparkles } from "lucide-react";
 import type { PrayerWallItem } from "@/types";
 import { formatRupiah, formatDate } from "@/lib/utils";
+import { SectionHeading } from "@/components/brand/SectionHeading";
+import { SongketStar } from "@/components/brand/Songket";
 
 interface PrayerWallStreamProps {
   prayers: PrayerWallItem[];
 }
 
 export function PrayerWallStream({ prayers }: PrayerWallStreamProps) {
-  // Mock prayers if backend hasn't seeded prayers yet
-  const displayPrayers =
-    prayers && prayers.length > 0
-      ? prayers
-      : [
-          {
-            id: "1",
-            donor_name: "Ahmad Fauzan",
-            is_anonymous: false,
-            amount: 50000,
-            prayer_message: "Semoga saudara-saudara kita di Muratara diberikan ketabahan dan perlindungan oleh Allah SWT.",
-            campaign_title: "Tanggap Darurat Banjir Muratara",
-            donated_at: new Date().toISOString(),
-          },
-          {
-            id: "2",
-            donor_name: "Hamba Allah",
-            is_anonymous: true,
-            amount: 100000,
-            prayer_message: "Sedikit rezeki untuk adik-adik di panti asuhan, semoga bermanfaat dan berkah selalu.",
-            campaign_title: "Humanity Visit 2026",
-            donated_at: new Date().toISOString(),
-          },
-          {
-            id: "3",
-            donor_name: "Siti Rahmawati",
-            is_anonymous: false,
-            amount: 25000,
-            prayer_message: "Tetap semangat kawan-kawan relawan BEM Unsri yang bertugas di posko bencana!",
-            campaign_title: "Tanggap Darurat Banjir Muratara",
-            donated_at: new Date().toISOString(),
-          },
-        ];
-
   return (
-    <section id="doa" className="bg-slate-100/70 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-sosmas-purple">
-            <Sparkles className="h-3.5 w-3.5 text-sosmas-amber-dark" />
-            UNTUK SAUDARA KITA
-          </div>
-          <h2 className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            Dinding Doa & Kata Penyemangat
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs text-slate-500 sm:text-sm">
-            Setiap doa tulus dari para donatur menjadi lentera harapan bagi saudara-saudara kita di lokasi bencana.
-          </p>
-        </div>
+    <section id="doa" className="relative scroll-mt-20 overflow-hidden bg-sosmas-purple py-20">
+      <SongketStar
+        className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 opacity-[0.07]"
+        withAccents={false}
+      />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeading
+          tone="dark"
+          align="center"
+          script="Untuk saudara kita"
+          title="Dinding Doa"
+          description="Doa dan kata penyemangat dari para donatur untuk saudara-saudara kita yang sedang diuji."
+        />
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {displayPrayers.map((prayer) => (
-            <div
-              key={prayer.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm transition-all hover:shadow-md"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sosmas-purple to-purple-800 text-xs font-bold text-sosmas-amber">
-                      {prayer.is_anonymous ? "HA" : prayer.donor_name.substring(0, 2).toUpperCase()}
-                    </div>
+        {prayers.length > 0 ? (
+          <div className="mt-12 columns-1 gap-6 sm:columns-2 lg:columns-3">
+            {prayers.map((p) => {
+              const name = p.is_anonymous ? "Hamba Allah" : p.donor_name;
+              return (
+                <figure
+                  key={p.id}
+                  className="mb-6 break-inside-avoid rounded-xl bg-sosmas-cream p-6"
+                >
+                  <span className="headline block text-6xl leading-none text-sosmas-amber">
+                    &ldquo;
+                  </span>
+                  <blockquote className="-mt-4 text-[15px] leading-relaxed text-sosmas-ink/85">
+                    {p.prayer_message || "Semoga bermanfaat dan lekas pulih."}
+                  </blockquote>
+                  <figcaption className="mt-5 flex items-end justify-between gap-3 border-t-2 border-dashed border-sosmas-purple-deep/15 pt-4">
                     <div>
-                      <p className="text-xs font-bold text-slate-900">
-                        {prayer.is_anonymous ? "Hamba Allah" : prayer.donor_name}
+                      <p className="subhead text-2xl text-sosmas-maroon">{name}</p>
+                      {p.campaign_title && (
+                        <p className="mt-1 line-clamp-1 text-[11px] text-sosmas-ink/50">
+                          {p.campaign_title}
+                        </p>
+                      )}
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-xs font-extrabold text-sosmas-purple">
+                        {formatRupiah(p.amount)}
                       </p>
-                      <p className="text-[11px] font-medium text-emerald-600">
-                        Berdonasi {formatRupiah(prayer.amount)}
+                      <p className="text-[10px] text-sosmas-ink/45">
+                        {formatDate(p.donated_at)}
                       </p>
                     </div>
-                  </div>
-                  <MessageSquareHeart className="h-5 w-5 text-sosmas-amber-dark shrink-0" />
-                </div>
-
-                <p className="mt-4 text-xs italic leading-relaxed text-slate-600">
-                  &ldquo;{prayer.prayer_message || "Semoga bermanfaat dan lekas pulih."}&rdquo;
-                </p>
-              </div>
-
-              <div className="mt-4 border-t border-slate-100 pt-3 flex items-center justify-between text-[11px] text-slate-400">
-                <span className="line-clamp-1 font-medium text-slate-500">
-                  {prayer.campaign_title || "Program Kemanusiaan"}
-                </span>
-                <span className="shrink-0">{formatDate(prayer.donated_at)}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mx-auto mt-12 max-w-md rounded-xl border-2 border-dashed border-sosmas-cream/25 p-10 text-center">
+            <p className="subhead text-2xl text-sosmas-amber">Belum ada doa</p>
+            <p className="mt-2 text-sm text-sosmas-cream/70">
+              Jadilah yang pertama mengirimkan doa lewat donasimu.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
 }
-

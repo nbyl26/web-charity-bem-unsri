@@ -105,6 +105,9 @@ export function DonationModal({
       };
 
       const res = await api.createDonation(payload);
+      if (typeof window !== "undefined" && res.qr_string) {
+        sessionStorage.setItem(`sosmas_qr_${res.order_id}`, res.qr_string);
+      }
       onClose();
       router.push(`/donations/${res.order_id}/status`);
     } catch (err: any) {
@@ -115,44 +118,46 @@ export function DonationModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg rounded-3xl border border-purple-900/10 bg-white p-6 shadow-2xl sm:p-8">
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-        >
-          <X className="h-5 w-5" />
-        </button>
-
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-sosmas-purple-deep/80 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Formulir donasi"
+    >
+      <div className="relative w-full max-w-lg overflow-hidden rounded-xl border-2 border-sosmas-purple-deep bg-sosmas-cream shadow-block">
         {/* Modal Header */}
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-sosmas-amber-dark">
-            <Heart className="h-6 w-6 fill-sosmas-amber-dark" />
-          </div>
-          <h2 className="mt-3 text-lg font-bold text-slate-900 sm:text-xl">
-            Donasi Peduli Sesama
-          </h2>
-          <p className="line-clamp-1 text-xs text-slate-500 font-medium mt-0.5">
-            {campaignTitle}
-          </p>
+        <div className="relative bg-sosmas-purple-deep px-6 pb-5 pt-6 text-sosmas-cream sm:px-8">
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-4 rounded-md border-2 border-sosmas-cream/30 p-1.5 text-sosmas-cream/80 transition hover:border-sosmas-amber hover:text-sosmas-amber"
+            aria-label="Tutup"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <p className="subhead text-2xl text-sosmas-amber">Peduli sesama,</p>
+          <h2 className="headline mt-1 text-3xl">Donasi Sekarang</h2>
+          <p className="mt-1 line-clamp-1 pr-8 text-xs text-sosmas-cream/60">{campaignTitle}</p>
 
-          {/* Stepper Progress */}
-          <div className="mt-4 flex items-center justify-center gap-2">
-            {[1, 2, 3].map((s) => (
-              <div
-                key={s}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  s === step
-                    ? "w-8 bg-sosmas-amber"
-                    : s < step
-                    ? "w-4 bg-sosmas-purple"
-                    : "w-4 bg-slate-200"
-                }`}
-              />
-            ))}
-          </div>
+          {/* Stepper */}
+          <ol className="mt-5 grid grid-cols-3 gap-2 text-[10px] font-bold uppercase tracking-wider">
+            {["Nominal", "Data & Doa", "Pembayaran"].map((label, i) => {
+              const s = i + 1;
+              return (
+                <li key={label}>
+                  <div
+                    className={`h-1.5 rounded-sm ${
+                      s <= step ? "bg-sosmas-amber" : "bg-sosmas-cream/20"
+                    }`}
+                  />
+                  <span className={`mt-1.5 block ${s === step ? "text-sosmas-amber" : "text-sosmas-cream/50"}`}>
+                    {s}. {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
+        <div className="p-6 sm:p-8 sm:pt-2">
 
         {/* Error Alert */}
         {errorMsg && (
@@ -174,10 +179,10 @@ export function DonationModal({
                   key={val}
                   type="button"
                   onClick={() => handleSelectPreset(val)}
-                  className={`rounded-xl py-3 px-2 text-xs font-bold transition-all border ${
+                  className={`rounded-lg py-3 px-2 text-xs font-bold transition-all border-2 ${
                     amount === val && !customAmountStr
-                      ? "border-sosmas-amber bg-amber-50/80 text-sosmas-purple-deep shadow-sm ring-2 ring-sosmas-amber/30"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-sosmas-purple-deep bg-sosmas-amber text-sosmas-purple-deep"
+                      : "border-sosmas-purple-deep/15 bg-white text-sosmas-ink hover:border-sosmas-purple-deep"
                   }`}
                 >
                   {formatRupiah(val)}
@@ -198,7 +203,7 @@ export function DonationModal({
                   placeholder="Contoh: 150000"
                   value={customAmountStr}
                   onChange={handleCustomAmountChange}
-                  className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 text-sm font-bold text-slate-900 focus:border-sosmas-purple focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
+                  className="w-full rounded-lg border-2 border-sosmas-purple-deep/15 py-3 pl-10 pr-4 text-sm font-bold text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
                 />
               </div>
               <p className="mt-1 text-[11px] text-slate-400">
@@ -212,7 +217,7 @@ export function DonationModal({
                 onClick={() => {
                   if (validateStep1()) setStep(2);
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-sosmas-amber py-3.5 text-sm font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition"
+                className="flex w-full items-center justify-center gap-2 btn-primary py-3.5"
               >
                 Lanjutkan
                 <ArrowRight className="h-4 w-4" />
@@ -265,7 +270,7 @@ export function DonationModal({
                   placeholder="Nama Anda"
                   value={donorName}
                   onChange={(e) => setDonorName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-xs text-slate-900 focus:border-sosmas-purple focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
+                  className="mt-1 w-full rounded-lg border-2 border-sosmas-purple-deep/15 py-2.5 px-3.5 text-xs text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
                 />
               </div>
             )}
@@ -281,7 +286,7 @@ export function DonationModal({
                   placeholder="0812xxxx"
                   value={donorPhone}
                   onChange={(e) => setDonorPhone(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-xs text-slate-900 focus:border-sosmas-purple focus:outline-none"
+                  className="mt-1 w-full rounded-lg border-2 border-sosmas-purple-deep/15 py-2.5 px-3.5 text-xs text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none"
                 />
               </div>
               <div>
@@ -293,7 +298,7 @@ export function DonationModal({
                   placeholder="email@anda.com"
                   value={donorEmail}
                   onChange={(e) => setDonorEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 py-2.5 px-3.5 text-xs text-slate-900 focus:border-sosmas-purple focus:outline-none"
+                  className="mt-1 w-full rounded-lg border-2 border-sosmas-purple-deep/15 py-2.5 px-3.5 text-xs text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none"
                 />
               </div>
             </div>
@@ -314,7 +319,7 @@ export function DonationModal({
                 placeholder="Semoga saudara-saudara kita lekas pulih dan diberikan ketabahan..."
                 value={prayerMessage}
                 onChange={(e) => setPrayerMessage(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-900 focus:border-sosmas-purple focus:outline-none"
+                className="mt-1 w-full rounded-lg border-2 border-sosmas-purple-deep/15 p-3 text-xs text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none"
               />
             </div>
 
@@ -323,7 +328,7 @@ export function DonationModal({
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-sosmas-purple-deep/15 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Kembali
@@ -333,7 +338,7 @@ export function DonationModal({
                 onClick={() => {
                   if (validateStep2()) setStep(3);
                 }}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sosmas-amber py-3 text-sm font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition"
+                className="flex flex-1 items-center justify-center gap-2 btn-primary py-3"
               >
                 Pilih Pembayaran
                 <ArrowRight className="h-4 w-4" />
@@ -358,9 +363,9 @@ export function DonationModal({
             <div className="space-y-2.5">
               {/* QRIS */}
               <label
-                className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition-all ${
+                className={`flex cursor-pointer items-center justify-between rounded-lg border-2 p-3.5 transition-all ${
                   paymentMethod === "QRIS"
-                    ? "border-sosmas-purple bg-purple-50/50 shadow-sm ring-1 ring-sosmas-purple"
+                    ? "border-sosmas-purple-deep bg-sosmas-amber/20"
                     : "border-slate-200 hover:bg-slate-50"
                 }`}
               >
@@ -369,7 +374,7 @@ export function DonationModal({
                     <QrCode className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-sosmas-ink">
                       QRIS Instan (Rekomendasi)
                     </p>
                     <p className="text-[11px] text-slate-500">
@@ -389,9 +394,9 @@ export function DonationModal({
 
               {/* Manual Transfer BSI Rekening Panitia */}
               <label
-                className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition-all ${
+                className={`flex cursor-pointer items-center justify-between rounded-lg border-2 p-3.5 transition-all ${
                   paymentMethod === "MANUAL_BSI"
-                    ? "border-sosmas-purple bg-purple-50/50 shadow-sm ring-1 ring-sosmas-purple"
+                    ? "border-sosmas-purple-deep bg-sosmas-amber/20"
                     : "border-slate-200 hover:bg-slate-50"
                 }`}
               >
@@ -400,7 +405,7 @@ export function DonationModal({
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-sosmas-ink">
                       Transfer Bank BSI (Rekening Resmi Sosmas)
                     </p>
                     <p className="text-[11px] text-slate-500">
@@ -420,9 +425,9 @@ export function DonationModal({
 
               {/* Manual Transfer Mandiri */}
               <label
-                className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition-all ${
+                className={`flex cursor-pointer items-center justify-between rounded-lg border-2 p-3.5 transition-all ${
                   paymentMethod === "MANUAL_MANDIRI"
-                    ? "border-sosmas-purple bg-purple-50/50 shadow-sm ring-1 ring-sosmas-purple"
+                    ? "border-sosmas-purple-deep bg-sosmas-amber/20"
                     : "border-slate-200 hover:bg-slate-50"
                 }`}
               >
@@ -431,7 +436,7 @@ export function DonationModal({
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">
+                    <p className="text-xs font-bold text-sosmas-ink">
                       Transfer Bank Mandiri (Panitia Sosmas)
                     </p>
                     <p className="text-[11px] text-slate-500">
@@ -456,7 +461,7 @@ export function DonationModal({
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={loading}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="flex items-center justify-center gap-1.5 rounded-lg border-2 border-sosmas-purple-deep/15 px-4 py-3 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Kembali
@@ -465,7 +470,7 @@ export function DonationModal({
                 type="button"
                 onClick={handleSubmit}
                 disabled={loading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sosmas-amber py-3.5 text-sm font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 btn-primary py-3.5 disabled:opacity-50"
               >
                 {loading ? (
                   <>
@@ -483,9 +488,10 @@ export function DonationModal({
           </div>
         )}
 
-        <div className="mt-5 border-t border-slate-100 pt-3 text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          100% Amanah & Tersalurkan Langsung ke Penerima Manfaat
+        <div className="mt-6 flex items-center justify-center gap-1.5 border-t-2 border-dashed border-sosmas-purple-deep/15 pt-4 text-center text-[11px] text-sosmas-ink/55">
+          <ShieldCheck className="h-3.5 w-3.5 text-sosmas-purple" />
+          Disalurkan langsung oleh relawan Sosmas BEM KM Unsri
+        </div>
         </div>
       </div>
     </div>

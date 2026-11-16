@@ -2,117 +2,86 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Heart, Search, Menu, X, ShieldCheck } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Menu, X, Search } from "lucide-react";
+import { LogoMark, Wordmark } from "@/components/brand/Logo";
+
+const NAV_LINKS = [
+  { href: "/#katalog", label: "Program" },
+  { href: "/#dokumentasi", label: "Dokumentasi" },
+  { href: "/#doa", label: "Dinding Doa" },
+];
 
 export function Navbar() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  // Panel admin punya layout & sidebar sendiri
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-purple-900/10 bg-white/95 backdrop-blur-md transition-all">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
-        <Link href="/" className="group flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-sosmas-purple to-sosmas-purple-dark text-sosmas-amber shadow-md transition-transform group-hover:scale-105">
-            <Heart className="h-6 w-6 fill-sosmas-amber stroke-sosmas-purple-deep" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-lg font-bold tracking-tight text-sosmas-purple-dark group-hover:text-sosmas-purple">
-              Sosmas <span className="text-sosmas-amber-dark">Peduli</span>
-            </span>
-            <span className="text-[11px] font-medium tracking-wider text-slate-500 uppercase">
-              BEM KM Unsri • Tanggap Bencana
-            </span>
-          </div>
+    <header className="sticky top-0 z-40 w-full border-b-2 border-sosmas-purple-deep bg-sosmas-cream">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-3" aria-label="Beranda Sosmas Peduli">
+          <LogoMark size={46} />
+          <Wordmark />
         </Link>
 
-        {/* Desktop Navigation */}
         <nav className="hidden items-center gap-8 md:flex">
-          <Link
-            href="/#katalog"
-            className="text-sm font-semibold text-slate-700 transition hover:text-sosmas-purple"
-          >
-            Program Donasi
-          </Link>
-          <Link
-            href="/#doa"
-            className="text-sm font-semibold text-slate-700 transition hover:text-sosmas-purple"
-          >
-            Dinding Doa
-          </Link>
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="text-sm font-bold uppercase tracking-wide text-sosmas-ink/80 transition hover:text-sosmas-maroon"
+            >
+              {l.label}
+            </Link>
+          ))}
           <Link
             href="/donations/track"
-            className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 transition hover:text-sosmas-purple"
+            className="inline-flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-sosmas-ink/80 transition hover:text-sosmas-maroon"
           >
-            <Search className="h-4 w-4 text-sosmas-amber-dark" />
-            Lacak Donasi Saya
+            <Search className="h-4 w-4" />
+            Lacak Donasi
           </Link>
-          <div className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 border border-emerald-200">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Resmi & Terverifikasi
-          </div>
         </nav>
 
-        {/* Desktop CTA Action */}
-        <div className="hidden items-center gap-4 md:flex">
-          <Link
-            href="/#katalog"
-            className="inline-flex items-center justify-center rounded-xl bg-sosmas-amber px-5 py-2.5 text-sm font-bold text-sosmas-purple-deep shadow-cta transition-all hover:bg-sosmas-amber-hover hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <Heart className="mr-2 h-4 w-4 fill-sosmas-purple-deep" />
-            Berdonasi Sekarang
+        <div className="hidden md:block">
+          <Link href="/#katalog" className="btn-primary py-2.5">
+            Donasi Sekarang
           </Link>
         </div>
 
-        {/* Mobile Hamburger Toggle */}
         <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 md:hidden"
-          aria-label="Buka menu navigasi"
+          onClick={() => setOpen(!open)}
+          className="rounded-lg border-2 border-sosmas-purple-deep p-2 text-sosmas-purple-deep md:hidden"
+          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-expanded={open}
         >
-          {isMobileMenuOpen ? (
-            <X className="h-6 w-6" />
-          ) : (
-            <Menu className="h-6 w-6" />
-          )}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Menu Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="border-b border-slate-200 bg-white px-4 py-5 shadow-xl md:hidden">
-          <div className="flex flex-col gap-4">
+      {open && (
+        <div className="border-t-2 border-sosmas-purple-deep bg-sosmas-purple-deep px-4 pb-6 pt-4 md:hidden">
+          <div className="flex flex-col">
+            {[...NAV_LINKS, { href: "/donations/track", label: "Lacak Donasi Saya" }].map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="headline border-b border-sosmas-cream/10 py-3 text-2xl text-sosmas-cream hover:text-sosmas-amber"
+              >
+                {l.label}
+              </Link>
+            ))}
             <Link
               href="/#katalog"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-lg px-3 py-2 text-base font-semibold text-slate-800 hover:bg-slate-50"
+              onClick={() => setOpen(false)}
+              className="btn-primary mt-5 w-full shadow-none"
             >
-              Program Donasi
+              Donasi Sekarang
             </Link>
-            <Link
-              href="/#doa"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-lg px-3 py-2 text-base font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              Dinding Doa Donatur
-            </Link>
-            <Link
-              href="/donations/track"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2 text-base font-semibold text-slate-800 hover:bg-slate-50"
-            >
-              <Search className="h-5 w-5 text-sosmas-amber-dark" />
-              Lacak Donasi Saya (Link IG)
-            </Link>
-            <div className="pt-2">
-              <Link
-                href="/#katalog"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex w-full items-center justify-center rounded-xl bg-sosmas-amber py-3 text-center font-bold text-sosmas-purple-deep shadow-md"
-              >
-                <Heart className="mr-2 h-5 w-5 fill-sosmas-purple-deep" />
-                Donasi Sekarang
-              </Link>
-            </div>
           </div>
         </div>
       )}

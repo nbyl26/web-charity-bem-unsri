@@ -75,15 +75,16 @@ export default function AdminDashboardPage() {
             <PlusCircle className="h-4 w-4" />
             Buat Kampanye Baru
           </Link>
-          <a
-            href={api.getExportDonationsUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={() =>
+              api.downloadDonationsCsv().catch((err) => alert(err.message || "Gagal ekspor CSV"))
+            }
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
           >
             <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
             Ekspor CSV LPJ
-          </a>
+          </button>
         </div>
       </div>
 

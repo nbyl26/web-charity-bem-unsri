@@ -4,13 +4,12 @@ import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import {
   ArrowLeft,
-  Share2,
-  Heart,
   Clock,
   Users,
   ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
+import { SongketStar, SongketBand } from "@/components/brand/Songket";
 import { formatRupiah, calculatePercentage, getCategoryLabel } from "@/lib/utils";
 import { CampaignTabs } from "@/components/campaign/CampaignTabs";
 import { CampaignDetailInteractive } from "@/components/campaign/CampaignDetailInteractive";
@@ -22,7 +21,7 @@ interface CampaignDetailPageProps {
   };
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 10;
 
 export default async function CampaignDetailPage({
   params,
@@ -136,68 +135,62 @@ Mari ulurkan tangan dan satukan kepedulian bersama BEM KM Unsri. Setiap rupiah b
   );
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-24">
-      {/* Top Navigation Breadcrumb */}
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <div className="min-h-screen pb-28 lg:pb-20">
+      {/* Header kampanye */}
+      <section className="relative overflow-hidden bg-sosmas-purple-deep text-sosmas-cream">
+        <SongketStar
+          className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 opacity-[0.08]"
+          withAccents={false}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 lg:px-8">
           <Link
             href="/#katalog"
-            className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 transition hover:text-sosmas-purple"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-sosmas-cream/70 transition hover:text-sosmas-amber"
           >
             <ArrowLeft className="h-4 w-4" />
-            Kembali ke Katalog Program
+            Semua Program
           </Link>
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="rounded-full bg-purple-100 px-2.5 py-0.5 font-bold text-sosmas-purple">
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {campaign.is_emergency && (
+              <span className="eyebrow inline-flex items-center gap-1.5 rounded-md bg-sosmas-maroon px-3 py-1.5 text-sosmas-cream">
+                <AlertTriangle className="h-3.5 w-3.5 text-sosmas-amber" />
+                Darurat
+              </span>
+            )}
+            <span className="eyebrow rounded-md bg-sosmas-amber px-3 py-1.5 text-sosmas-purple-deep">
               {getCategoryLabel(campaign.category)}
             </span>
           </div>
+
+          <h1 className="headline mt-5 max-w-4xl text-4xl text-sosmas-cream sm:text-5xl lg:text-6xl">
+            {campaign.title}
+          </h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-sosmas-cream/70">
+            Digalang oleh
+            <span className="subhead text-xl text-sosmas-amber">
+              Departemen Sosmas BEM KM Unsri
+            </span>
+          </p>
         </div>
-      </div>
+        <SongketBand background="#790000" color="#FFBD36" />
+      </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Main Column (Left, 8 Cols) */}
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Kolom utama */}
           <div className="lg:col-span-8">
-            {/* Banner Image */}
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-900 shadow-card">
-              <img
-                src={campaign.banner_image_url}
-                alt={campaign.title}
-                className="h-full w-full object-cover"
-              />
-              {campaign.is_emergency && (
-                <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-sosmas-maroon px-3 py-1.5 text-xs font-bold text-white shadow-lg animate-pulse">
-                  <AlertTriangle className="h-4 w-4 text-sosmas-amber" />
-                  KEDARURATAN BENCANA TINGGI
-                </div>
-              )}
-            </div>
-
-            {/* Campaign Header Info */}
-            <div className="mt-6">
-              <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl sm:leading-tight">
-                {campaign.title}
-              </h1>
-
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-sosmas-purple text-[10px] font-bold text-sosmas-amber">
-                    BEM
-                  </div>
-                  <span className="font-bold text-slate-800">
-                    Departemen Sosmas BEM KM Unsri
-                  </span>
-                </div>
-                <span className="hidden sm:inline text-slate-300">•</span>
-                <div className="flex items-center gap-1 text-emerald-600 font-semibold">
-                  <ShieldCheck className="h-4 w-4" />
-                  Penggalang Resmi Terverifikasi
-                </div>
+            <div className="relative">
+              <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-xl bg-sosmas-amber" />
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border-2 border-sosmas-purple-deep bg-sosmas-purple-deep">
+                <img
+                  src={campaign.banner_image_url}
+                  alt={campaign.title}
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
 
-            {/* Interactive 4 Tabs: Cerita, Kabar Lapangan, Transparansi, Dinding Doa */}
             <CampaignTabs
               campaign={campaign}
               updates={updates}
@@ -206,73 +199,65 @@ Mari ulurkan tangan dan satukan kepedulian bersama BEM KM Unsri. Setiap rupiah b
             />
           </div>
 
-          {/* Sidebar Action Card (Right, 4 Cols) */}
-          <div className="lg:col-span-4">
-            <div className="sticky top-28 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card">
-              <h3 className="text-xs font-bold tracking-wider text-slate-400 uppercase">
-                Status Penggalangan Dana
-              </h3>
-
-              {/* Progress and Numbers */}
-              <div className="mt-4 space-y-3">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-slate-900 sm:text-3xl">
+          {/* Sidebar donasi */}
+          <aside className="lg:col-span-4">
+            <div className="sticky top-24 overflow-hidden rounded-xl border-2 border-sosmas-purple-deep bg-white shadow-blockPurple">
+              <div className="bg-sosmas-amber px-6 py-3">
+                <p className="eyebrow text-sosmas-purple-deep">Status Penggalangan</p>
+              </div>
+              <div className="p-6">
+                <p className="eyebrow text-sosmas-ink/50">Terkumpul</p>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <span className="headline text-4xl text-sosmas-purple-deep">
                     {formatRupiah(campaign.collected_amount)}
                   </span>
-                  <span className="text-sm font-bold text-sosmas-amber-dark">
-                    {percentage}%
-                  </span>
+                  <span className="headline text-2xl text-sosmas-maroon">{percentage}%</span>
                 </div>
-
-                <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="mt-3 h-3 w-full overflow-hidden rounded-sm bg-sosmas-purple-deep/10">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-sosmas-amber to-sosmas-amber-dark transition-all duration-700"
+                    className="h-full bg-sosmas-amber transition-all duration-700"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
-
-                <p className="text-xs text-slate-500">
-                  Tercapai dari target{" "}
-                  <span className="font-bold text-slate-800">
+                <p className="mt-2 text-xs text-sosmas-ink/60">
+                  dari target{" "}
+                  <span className="font-bold text-sosmas-ink">
                     {formatRupiah(campaign.target_amount)}
                   </span>
                 </p>
-              </div>
 
-              {/* Stats Counters */}
-              <div className="mt-6 grid grid-cols-2 gap-3 border-y border-slate-100 py-4 text-center">
-                <div className="border-r border-slate-100">
-                  <div className="flex items-center justify-center gap-1 text-slate-400">
-                    <Users className="h-4 w-4" />
-                    <span className="text-xs">Donatur</span>
+                <dl className="mt-6 grid grid-cols-2 border-y-2 border-dashed border-sosmas-purple-deep/15 py-4">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-sosmas-maroon" />
+                    <div>
+                      <dt className="text-[11px] text-sosmas-ink/50">Donatur</dt>
+                      <dd className="text-lg font-extrabold text-sosmas-ink">
+                        {campaign.donor_count.toLocaleString("id-ID")}
+                      </dd>
+                    </div>
                   </div>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
-                    {campaign.donor_count}
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center justify-center gap-1 text-slate-400">
-                    <Clock className="h-4 w-4" />
-                    <span className="text-xs">Sisa Waktu</span>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-sosmas-maroon" />
+                    <div>
+                      <dt className="text-[11px] text-sosmas-ink/50">Sisa waktu</dt>
+                      <dd className="text-lg font-extrabold text-sosmas-ink">
+                        {campaign.days_left > 0 ? `${campaign.days_left} hari` : "Selesai"}
+                      </dd>
+                    </div>
                   </div>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
-                    {campaign.days_left > 0 ? `${campaign.days_left} Hari` : "Selesai"}
-                  </p>
-                </div>
-              </div>
+                </dl>
 
-              {/* Interactive Donation Action Box & Modal */}
-              <CampaignDetailInteractive campaign={campaign} />
+                <CampaignDetailInteractive campaign={campaign} />
 
-              {/* Trust Callout */}
-              <div className="mt-6 rounded-2xl bg-slate-50 p-3.5 text-center text-[11px] text-slate-500">
-                🔒 Pembayaran aman via QRIS semua bank/e-wallet & transfer rekening resmi BEM Unsri.
+                <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-sosmas-ink/55">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-sosmas-purple" />
+                  Bayar via QRIS semua bank/e-wallet atau transfer ke rekening resmi Sosmas BEM KM Unsri.
+                </p>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
       </div>
     </div>
   );
 }
-

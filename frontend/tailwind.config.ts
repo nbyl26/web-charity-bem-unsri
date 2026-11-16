@@ -1,5 +1,11 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Design system Sosmas Peduli — mengikuti Brand Kit resmi:
+ *  - Warna   : Golden Amber #FFBD36, Deep Purple #3D0066, Deep Maroon #790000
+ *  - Font    : Headline (display tebal) / Sub Headline (script) / Body (sans)
+ *  - Ornamen : bintang songket piksel (lihat components/brand/Songket.tsx)
+ */
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -27,15 +33,35 @@ const config: Config = {
             light: "#A80000",
             dark: "#520000",
           },
+          // Krem dari logo resmi (roda gigi) — dipakai sebagai latar hangat
+          cream: {
+            DEFAULT: "#FFF8EC",
+            dark: "#F6EAD3",
+          },
+          ink: "#16001F",
         },
       },
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["var(--font-display)", "Impact", "Arial Narrow", "sans-serif"],
+        script: ["var(--font-script)", "cursive"],
+        sans: [
+          "var(--font-body)",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif",
+        ],
       },
       boxShadow: {
-        card: "0 4px 20px -2px rgba(61, 0, 102, 0.08)",
-        cardHover: "0 10px 30px -4px rgba(61, 0, 102, 0.15)",
-        cta: "0 8px 24px -4px rgba(255, 189, 54, 0.4)",
+        card: "0 1px 0 0 rgba(22, 0, 31, 0.06)",
+        cardHover: "6px 6px 0 0 #3D0066",
+        cta: "4px 4px 0 0 #3D0066",
+        block: "8px 8px 0 0 #FFBD36",
+        blockPurple: "8px 8px 0 0 #3D0066",
+      },
+      letterSpacing: {
+        poster: "0.02em",
       },
     },
   },

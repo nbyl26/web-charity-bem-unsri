@@ -168,12 +168,16 @@ export interface TrackDonationItem {
   campaign_slug: string;
   donor_name: string;
   is_anonymous: boolean;
+  donor_email?: string | null;
+  donor_phone?: string | null;
   amount: number;
   payment_method: PaymentMethod;
   payment_status: PaymentStatus;
   paid_at?: string | null;
   created_at: string;
   receipt_url?: string | null;
+  proof_image_url?: string | null;
+  rejection_reason?: string | null;
   thank_you_message?: string;
 }
 

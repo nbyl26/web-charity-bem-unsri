@@ -15,6 +15,7 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { LogoMark } from "@/components/brand/Logo";
 
 export default function AdminLayout({
   children,
@@ -79,9 +80,7 @@ export default function AdminLayout({
       <aside className="hidden w-64 flex-col border-r border-slate-200 bg-white md:flex">
         {/* Brand */}
         <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sosmas-purple text-sosmas-amber shadow">
-            <Heart className="h-5 w-5 fill-sosmas-amber stroke-sosmas-purple-deep" />
-          </div>
+          <LogoMark size={40} />
           <div>
             <h1 className="text-sm font-bold text-slate-900 leading-tight">
               Admin Sosmas
@@ -150,9 +149,7 @@ export default function AdminLayout({
         {/* Mobile Header Bar */}
         <div className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sosmas-purple text-sosmas-amber">
-              <Heart className="h-4 w-4 fill-sosmas-amber stroke-sosmas-purple-deep" />
-            </div>
+            <LogoMark size={32} />
             <span className="font-bold text-xs text-slate-900">Admin Sosmas BEM</span>
           </div>
 

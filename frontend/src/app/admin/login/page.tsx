@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, Mail, Loader2, AlertCircle, Heart, ArrowLeft } from "lucide-react";
 import { api } from "@/lib/api";
+import { LogoMark } from "@/components/brand/Logo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -38,9 +39,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-900 py-12 px-4 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8 rounded-3xl border border-slate-800 bg-slate-950 p-8 shadow-2xl">
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-sosmas-purple to-purple-800 text-sosmas-amber shadow-lg">
-            <Heart className="h-7 w-7 fill-sosmas-amber stroke-sosmas-purple-deep" />
-          </div>
+          <LogoMark size={64} className="mx-auto" />
           <h2 className="mt-4 text-2xl font-black text-white">
             Portal Panitia Sosmas
           </h2>

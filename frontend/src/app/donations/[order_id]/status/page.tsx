@@ -132,7 +132,7 @@ export default function DonationStatusPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-16 text-center">
         <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
-        <h2 className="mt-4 text-xl font-bold text-slate-900">
+        <h2 className="mt-4 text-xl font-bold text-sosmas-ink">
           Transaksi Tidak Ditemukan
         </h2>
         <p className="mt-2 text-xs text-slate-500">
@@ -152,13 +152,49 @@ export default function DonationStatusPage() {
   const isPaid = statusData.payment_status === "PAID";
   const isWaiting = statusData.payment_status === "WAITING_VERIFICATION";
   const isPending = statusData.payment_status === "PENDING";
+  const isRejected = statusData.payment_status === "REJECTED";
+  const isExpired = statusData.payment_status === "EXPIRED";
   const isManual = statusData.payment_method.startsWith("MANUAL");
 
+  const BANK_ACCOUNTS: Record<
+    string,
+    { bank_name: string; account_number: string; account_holder: string }
+  > = {
+    MANUAL_BSI: {
+      bank_name: "Bank Syariah Indonesia (BSI)",
+      account_number: "7182938475",
+      account_holder: "Sosmas BEM KM Unsri",
+    },
+    MANUAL_MANDIRI: {
+      bank_name: "Bank Mandiri",
+      account_number: "1120019283746",
+      account_holder: "BEM KM Universitas Sriwijaya",
+    },
+    MANUAL_BCA: {
+      bank_name: "Bank Central Asia (BCA)",
+      account_number: "8920192831",
+      account_holder: "Bendahara Sosmas Unsri",
+    },
+    MANUAL_BRI: {
+      bank_name: "Bank Rakyat Indonesia (BRI)",
+      account_number: "005901029384501",
+      account_holder: "Sosmas Sriwijaya Peduli",
+    },
+  };
+
+  const bankInfo =
+    BANK_ACCOUNTS[statusData.payment_method] || BANK_ACCOUNTS.MANUAL_BSI;
+
+  const storedQr =
+    typeof window !== "undefined"
+      ? sessionStorage.getItem(`sosmas_qr_${orderId}`)
+      : null;
+
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-sosmas-cream py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-xl">
         {/* Top Header Card */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl">
+        <div className="overflow-hidden rounded-xl border-2 border-sosmas-purple-deep bg-white shadow-xl">
           {/* Status Header */}
           <div
             className={`p-6 text-center text-white ${
@@ -166,7 +202,9 @@ export default function DonationStatusPage() {
                 ? "bg-gradient-to-br from-emerald-600 to-teal-700"
                 : isWaiting
                 ? "bg-gradient-to-br from-blue-600 to-indigo-700"
-                : "bg-gradient-to-br from-sosmas-purple-deep via-sosmas-purple to-slate-900"
+                : isRejected || isExpired
+                ? "bg-sosmas-maroon"
+                : "bg-sosmas-purple-deep"
             }`}
           >
             {isPaid ? (
@@ -177,17 +215,25 @@ export default function DonationStatusPage() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/20 backdrop-blur-md">
                 <Clock className="h-10 w-10 text-blue-200" />
               </div>
+            ) : isRejected || isExpired ? (
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/15 backdrop-blur-md">
+                <AlertCircle className="h-10 w-10 text-sosmas-amber" />
+              </div>
             ) : (
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sosmas-amber text-sosmas-purple-deep">
                 <Heart className="h-8 w-8 fill-sosmas-purple-deep" />
               </div>
             )}
 
-            <h1 className="mt-4 text-2xl font-black">
+            <h1 className="headline mt-4 text-3xl sm:text-4xl">
               {isPaid
                 ? "Donasi Berhasil Diterima!"
                 : isWaiting
                 ? "Menunggu Verifikasi Panitia"
+                : isRejected
+                ? "Bukti Transfer Ditolak"
+                : isExpired
+                ? "Batas Waktu Pembayaran Habis"
                 : "Menunggu Pembayaran"}
             </h1>
             <p className="mt-1 text-xs text-slate-200">
@@ -201,7 +247,7 @@ export default function DonationStatusPage() {
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 Tujuan Penyaluran Donasi
               </span>
-              <p className="mt-1 text-sm font-bold text-slate-900">
+              <p className="mt-1 text-sm font-bold text-sosmas-ink">
                 {statusData.campaign_title}
               </p>
               <div className="mt-3 flex items-center justify-between border-t border-slate-200/60 pt-3 text-xs">
@@ -241,7 +287,7 @@ export default function DonationStatusPage() {
                           href={`${API_BASE_URL}/donations/${orderId}/certificate`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-xl bg-sosmas-amber px-4 py-2.5 text-xs font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition"
+                          className="inline-flex items-center gap-2 btn-primary px-4 py-2.5 text-xs"
                         >
                           <Download className="h-4 w-4" />
                           Unduh E-Sertifikat (PDF/SVG)
@@ -267,7 +313,7 @@ export default function DonationStatusPage() {
                       alert("Tautan donasi berhasil disalin!");
                     }
                   }}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-sosmas-purple-deep/15 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
                 >
                   <Share2 className="h-4 w-4 text-sosmas-purple" />
                   Bagikan ke Instagram Story / WhatsApp
@@ -279,9 +325,12 @@ export default function DonationStatusPage() {
             {isPending && statusData.payment_method === "QRIS" && (
               <div className="space-y-6 text-center">
                 <div className="mx-auto flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-300 bg-white p-6 shadow-sm">
-                  <div className="rounded-2xl border border-slate-200 p-3 bg-white shadow-inner">
+                  <div className="rounded-lg border-2 border-sosmas-purple-deep/15 p-3 bg-white shadow-inner">
                     <QRCodeSVG
-                      value={`00020101021226600016ID.CO.UNSRI.SOSMAS0118936005030000000000520458125303360540${statusData.amount}5802ID5916SOSMAS BEM UNSRI6013OGAN ILIR62070703A016304`}
+                      value={
+                        storedQr ||
+                        `00020101021226540014ID.LINKAJA.WWW0118936009110000000000520458125303360540${statusData.amount}5802ID5913BEM KM UNSRI6009INDONESIA62070703A016304${orderId.slice(-4)}`
+                      }
                       size={200}
                     />
                   </div>
@@ -313,9 +362,18 @@ export default function DonationStatusPage() {
               </div>
             )}
 
-            {/* 3. STATE: PENDING (TRANSFER MANUAL REKENING SOSMAS) */}
-            {isPending && isManual && (
+            {/* 3. STATE: PENDING / REJECTED (TRANSFER MANUAL REKENING SOSMAS) */}
+            {(isPending || isRejected) && isManual && (
               <div className="space-y-6">
+                {isRejected && (
+                  <div className="rounded-xl border-2 border-red-200 bg-red-50 p-4 text-xs text-red-800">
+                    <p className="font-bold">Alasan Penolakan Panitia:</p>
+                    <p className="mt-1">
+                      {statusData.rejection_reason ||
+                        "Bukti transfer belum dapat divalidasi. Silakan unggah ulang bukti transfer yang jelas."}
+                    </p>
+                  </div>
+                )}
                 <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-5 space-y-4">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sosmas-purple text-sosmas-amber">
@@ -326,7 +384,7 @@ export default function DonationStatusPage() {
                         Rekening Resmi Sosmas BEM KM Unsri
                       </p>
                       <p className="text-[11px] text-slate-600">
-                        Bank Syariah Indonesia (BSI) / Bank Mandiri
+                        {bankInfo.bank_name}
                       </p>
                     </div>
                   </div>
@@ -335,15 +393,19 @@ export default function DonationStatusPage() {
                   <div className="space-y-2 border-t border-purple-200/60 pt-3">
                     <div className="flex items-center justify-between rounded-xl bg-white p-3 border border-purple-100">
                       <div>
-                        <p className="text-[10px] text-slate-400">Nomor Rekening BSI</p>
-                        <p className="text-sm font-mono font-bold text-slate-900">
-                          7202620261
+                        <p className="text-[10px] text-slate-400">
+                          Nomor Rekening ({bankInfo.bank_name})
                         </p>
-                        <p className="text-[10px] text-slate-500">an. Sosmas BEM KM Unsri</p>
+                        <p className="text-sm font-mono font-bold text-sosmas-ink">
+                          {bankInfo.account_number}
+                        </p>
+                        <p className="text-[10px] text-slate-500">
+                          a.n. {bankInfo.account_holder}
+                        </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleCopy("7202620261", "account")}
+                        onClick={() => handleCopy(bankInfo.account_number, "account")}
                         className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200"
                       >
                         {copiedAccount ? "Tersalin!" : "Salin"}
@@ -371,9 +433,9 @@ export default function DonationStatusPage() {
                 {/* Upload Transfer Proof Form */}
                 <form
                   onSubmit={handleUploadProof}
-                  className="rounded-2xl border border-slate-200 p-5 space-y-4 bg-white"
+                  className="rounded-lg border-2 border-sosmas-purple-deep/15 p-5 space-y-4 bg-white"
                 >
-                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-sosmas-ink uppercase tracking-wider">
                     Unggah Bukti Transfer
                   </h4>
 
@@ -397,7 +459,7 @@ export default function DonationStatusPage() {
                   <button
                     type="submit"
                     disabled={!uploadFile || uploading}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-sosmas-amber py-3 text-xs font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 btn-primary py-3 text-xs disabled:opacity-50"
                   >
                     {uploading ? (
                       <>
@@ -433,6 +495,24 @@ export default function DonationStatusPage() {
                 >
                   {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Refresh Status"}
                 </button>
+              </div>
+            )}
+
+            {/* 5. STATE: EXPIRED */}
+            {isExpired && (
+              <div className="space-y-4 rounded-xl border-2 border-amber-200 bg-amber-50/70 p-5 text-center">
+                <p className="text-xs font-bold text-amber-950">
+                  Transaksi Ini Telah Kedaluwarsa
+                </p>
+                <p className="text-xs text-amber-900 leading-relaxed">
+                  Batas waktu pembayaran telah berakhir. Jika Anda masih ingin berdonasi, silakan buat transaksi baru melalui halaman kampanye.
+                </p>
+                <Link
+                  href={`/campaigns/${statusData.campaign_slug || ""}`}
+                  className="btn-primary inline-flex px-5 py-2.5 text-xs"
+                >
+                  Buat Donasi Baru
+                </Link>
               </div>
             )}
 

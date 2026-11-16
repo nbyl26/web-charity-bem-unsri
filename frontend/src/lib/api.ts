@@ -218,7 +218,7 @@ export const api = {
       {
         method: "POST",
         body: JSON.stringify({
-          action,
+          is_approved: action === "approve",
           rejection_reason: rejectionReason,
         }),
       }
@@ -290,13 +290,32 @@ export const api = {
     );
   },
 
-  getExportDonationsUrl: (): string => {
+  downloadDonationsCsv: async (): Promise<void> => {
     const token =
       typeof window !== "undefined"
         ? localStorage.getItem("sosmas_admin_token")
-        : "";
-    return `${API_BASE_URL}/admin/donations/export?token=${encodeURIComponent(
-      token || ""
-    )}`;
+        : null;
+
+    const res = await fetch(`${API_BASE_URL}/admin/donations/export`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new ApiError(
+        res.status,
+        err.message || "Gagal mengunduh berkas CSV LPJ"
+      );
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `rekap-donasi-sosmas-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   },
 };

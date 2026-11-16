@@ -45,14 +45,14 @@ export default function TrackDonationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-sosmas-cream py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         {/* Header Title */}
         <div className="text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-sosmas-amber-dark">
             <Search className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+          <h1 className="headline text-4xl text-sosmas-purple sm:text-5xl">
             Lacak Donasi Saya
           </h1>
           <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
@@ -63,7 +63,7 @@ export default function TrackDonationPage() {
         </div>
 
         {/* Search Input Box */}
-        <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-card sm:p-8">
+        <div className="mt-8 rounded-xl border-2 border-sosmas-purple-deep bg-white p-6 shadow-card sm:p-8">
           <form onSubmit={handleSearch} className="space-y-4">
             <div>
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -75,7 +75,7 @@ export default function TrackDonationPage() {
                   placeholder="Contoh: 08123456789 / nama@email.com / ORD-xxxx"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 py-3.5 pl-4 pr-12 text-sm text-slate-900 focus:border-sosmas-purple focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
+                  className="w-full rounded-lg border-2 border-sosmas-purple-deep/15 py-3.5 pl-4 pr-12 text-sm text-sosmas-ink focus:border-sosmas-purple-deep focus:outline-none focus:ring-1 focus:ring-sosmas-purple"
                 />
                 <button
                   type="submit"
@@ -105,7 +105,7 @@ export default function TrackDonationPage() {
             <div className="mt-8 space-y-4 border-t border-slate-100 pt-6">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Hasil Pencarian:</span>
-                <span className="font-bold text-slate-900">
+                <span className="font-bold text-sosmas-ink">
                   {results.length} Donasi Ditemukan
                 </span>
               </div>
@@ -120,7 +120,7 @@ export default function TrackDonationPage() {
                     return (
                       <div
                         key={item.order_id}
-                        className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 transition-all hover:bg-slate-50 hover:shadow-sm"
+                        className="rounded-lg border-2 border-sosmas-purple-deep/15 bg-slate-50/50 p-4 transition-all hover:bg-slate-50 hover:shadow-sm"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-mono text-xs font-bold text-slate-600">
@@ -143,7 +143,7 @@ export default function TrackDonationPage() {
                           </span>
                         </div>
 
-                        <h4 className="mt-2 text-sm font-bold text-slate-900">
+                        <h4 className="mt-2 text-sm font-bold text-sosmas-ink">
                           {item.campaign_title}
                         </h4>
 

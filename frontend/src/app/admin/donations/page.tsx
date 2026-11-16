@@ -84,15 +84,16 @@ export default function AdminDonationsPage() {
           </p>
         </div>
 
-        <a
-          href={api.getExportDonationsUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() =>
+            api.downloadDonationsCsv().catch((err) => alert(err.message || "Gagal ekspor CSV"))
+          }
           className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition"
         >
           <FileSpreadsheet className="h-4 w-4" />
           Unduh Berkas CSV (LPJ BEM)
-        </a>
+        </button>
       </div>
 
       {/* Filter Tabs */}
@@ -102,6 +103,8 @@ export default function AdminDonationsPage() {
           { id: "WAITING_VERIFICATION", label: "Butuh Verifikasi Manual" },
           { id: "PAID", label: "Lunas / Terverifikasi" },
           { id: "PENDING", label: "Pending" },
+          { id: "REJECTED", label: "Ditolak" },
+          { id: "EXPIRED", label: "Kedaluwarsa" },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -255,10 +258,10 @@ export default function AdminDonationsPage() {
               <p className="text-xs font-bold text-slate-700">
                 Foto Bukti Transfer Donatur:
               </p>
-              {selectedDonation.receipt_url ? (
+              {selectedDonation.proof_image_url ? (
                 <div className="mt-2 overflow-hidden rounded-2xl border border-slate-200">
                   <img
-                    src={selectedDonation.receipt_url}
+                    src={selectedDonation.proof_image_url}
                     alt="Bukti Transfer"
                     className="max-h-72 w-full object-contain bg-slate-100"
                   />

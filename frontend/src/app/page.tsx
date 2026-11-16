@@ -4,7 +4,9 @@ import { HeroEmergency } from "@/components/home/HeroEmergency";
 import { StatsOverview } from "@/components/home/StatsOverview";
 import { CampaignGrid } from "@/components/home/CampaignGrid";
 import { PrayerWallStream } from "@/components/home/PrayerWallStream";
-import { ShieldCheck, Receipt, Award, Users } from "lucide-react";
+import { DocumentationGallery } from "@/components/home/DocumentationGallery";
+import { SectionHeading } from "@/components/brand/SectionHeading";
+import { SongketStar } from "@/components/brand/Songket";
 import type { CampaignListItem, OverviewStats, PrayerWallItem } from "@/types";
 
 // Dynamic rendering for live fundraising
@@ -98,84 +100,60 @@ export default async function HomePage() {
   const emergencyCampaign =
     campaigns.find((c) => c.is_emergency) || campaigns[0] || null;
 
+  const pillars = [
+    {
+      title: "Nota Terbuka",
+      body: "Setiap pengeluaran diunggah beserta foto kuitansi yang bisa dicek publik di tab Transparansi Dana.",
+    },
+    {
+      title: "Relawan Turun Langsung",
+      body: "Bantuan diantar sendiri oleh relawan mahasiswa BEM KM Unsri ke posko dan titik terdampak.",
+    },
+    {
+      title: "E-Sertifikat Resmi",
+      body: "Donatur mendapat e-sertifikat bernomor register dari Departemen Sosmas BEM KM Unsri.",
+    },
+    {
+      title: "Bisa Anonim",
+      body: "Pilih opsi \u201CHamba Allah\u201D bila ingin berbagi tanpa menampilkan nama.",
+    },
+  ];
+
   return (
     <div className="flex flex-col">
-      {/* 1. Hero Emergency Section */}
       <HeroEmergency emergencyCampaign={emergencyCampaign} />
-
-      {/* 2. Key Impact Statistics Overview */}
       <StatsOverview stats={stats} />
-
-      {/* 3. Campaign Catalog with Interactive Filtering */}
       <CampaignGrid initialCampaigns={campaigns} />
 
-      {/* 4. Trust & Transparency Pillars */}
-      <section className="border-y border-slate-200 bg-white py-16">
+      {/* Kenapa Sosmas */}
+      <section className="border-y-2 border-sosmas-purple-deep bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-xs font-bold tracking-wider text-sosmas-purple uppercase">
-              STANDAR AKUNTABILITAS TINGGI
-            </h2>
-            <p className="mt-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Mengapa Berdonasi Melalui Sosmas BEM Unsri?
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-4">
-            <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-sosmas-amber-dark">
-                <Receipt className="h-7 w-7" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">
-                100% Bukti Nota Terbuka
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Setiap rupiah yang dibelanjakan untuk bantuan langsung diunggah beserta bukti kuitansi yang dapat diaudit publik.
-              </p>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <SectionHeading
+                script="Amanah & transparan"
+                title="Kenapa Lewat Sosmas?"
+                description="Kami percaya kepercayaan donatur dijaga dengan keterbukaan, bukan janji."
+              />
+              <SongketStar className="mt-8 hidden h-24 w-24 lg:block" />
             </div>
-
-            <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-sosmas-purple">
-                <Users className="h-7 w-7" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">
-                Relawan Terjun ke Lokasi
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Bantuan disalurkan langsung oleh tim relawan mahasiswa BEM KM Unsri yang membuka posko di titik bencana.
-              </p>
-            </div>
-
-            <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-                <Award className="h-7 w-7" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">
-                E-Sertifikat Kebaikan Resmi
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Setiap donatur langsung mendapatkan tanda penghargaan e-sertifikat resmi ber-nomor register dari BEM KM Unsri.
-              </p>
-            </div>
-
-            <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
-                <ShieldCheck className="h-7 w-7" />
-              </div>
-              <h3 className="mt-4 text-base font-bold text-slate-900">
-                Pilihan Donasi Anonim
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                Mendukung penuh opsi &quot;Hamba Allah&quot; bagi Anda yang ingin berbuat kebaikan dengan menjaga privasi identitas.
-              </p>
-            </div>
+            <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border-2 border-sosmas-purple-deep bg-sosmas-purple-deep sm:grid-cols-2 lg:col-span-8">
+              {pillars.map((p, i) => (
+                <li key={p.title} className="bg-sosmas-cream p-7">
+                  <span className="headline text-5xl text-sosmas-amber [-webkit-text-stroke:1.5px_#3D0066]">
+                    0{i + 1}
+                  </span>
+                  <h3 className="headline mt-4 text-2xl text-sosmas-purple-deep">{p.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-sosmas-ink/70">{p.body}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* 5. Live Stream of Donor Prayers */}
+      <DocumentationGallery />
       <PrayerWallStream prayers={prayers} />
     </div>
   );
 }
-

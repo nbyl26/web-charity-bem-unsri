@@ -20,6 +20,7 @@ import { formatRupiah, formatDate, getCategoryLabel } from "@/lib/utils";
 import type {
   CampaignListItem,
   CampaignCategory,
+  CampaignStatus,
   CreateCampaignInput,
 } from "@/types";
 
@@ -29,16 +30,18 @@ export default function AdminCampaignsPage() {
 
   // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingCampaignId, setEditingCampaignId] = useState<string | null>(null);
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(
     null
   );
 
-  // Create Campaign Form State
+  // Create / Edit Campaign Form State
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] =
     useState<CampaignCategory>("tanggap_darurat");
+  const [formStatus, setFormStatus] = useState<CampaignStatus>("active");
   const [formSummary, setFormSummary] = useState("");
   const [formDescription, setFormDescription] = useState("");
   const [formTarget, setFormTarget] = useState<number>(50000000);
@@ -49,6 +52,7 @@ export default function AdminCampaignsPage() {
     new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0]
   );
   const [formIsEmergency, setFormIsEmergency] = useState(true);
+  const [formExistingBanner, setFormExistingBanner] = useState<string>("");
   const [bannerFile, setBannerFile] = useState<File | null>(null);
 
   // Post Update Form State
@@ -85,13 +89,54 @@ export default function AdminCampaignsPage() {
     fetchCampaigns();
   }, []);
 
-  // Handler Create Campaign
+  const openCreateModal = () => {
+    setEditingCampaignId(null);
+    setFormTitle("");
+    setFormCategory("tanggap_darurat");
+    setFormStatus("active");
+    setFormSummary("");
+    setFormDescription("");
+    setFormTarget(50000000);
+    setFormStartDate(new Date().toISOString().split("T")[0]);
+    setFormEndDate(new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0]);
+    setFormIsEmergency(true);
+    setFormExistingBanner("");
+    setBannerFile(null);
+    setActionError(null);
+    setIsCreateModalOpen(true);
+  };
+
+  const openEditModal = async (camp: CampaignListItem) => {
+    setEditingCampaignId(camp.id);
+    setFormTitle(camp.title);
+    setFormCategory(camp.category);
+    setFormStatus(camp.status);
+    setFormSummary(camp.summary);
+    setFormDescription(camp.summary);
+    setFormTarget(camp.target_amount);
+    setFormIsEmergency(camp.is_emergency);
+    setFormExistingBanner(camp.banner_image_url);
+    setBannerFile(null);
+    setActionError(null);
+    setIsCreateModalOpen(true);
+    try {
+      const detail = await api.getCampaignBySlug(camp.slug);
+      setFormDescription(detail.description || camp.summary);
+      if (detail.start_date) setFormStartDate(detail.start_date.slice(0, 10));
+      if (detail.end_date) setFormEndDate(detail.end_date.slice(0, 10));
+    } catch {
+      /* fallback ke ringkasan jika gagal fetch detail */
+    }
+  };
+
+  // Handler Create / Edit Campaign
   const handleCreateCampaign = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setActionError(null);
     try {
       let bannerUrl =
+        formExistingBanner ||
         "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=1200";
       if (bannerFile) {
         const uploadRes = await api.uploadFile(bannerFile);
@@ -110,11 +155,22 @@ export default function AdminCampaignsPage() {
         isEmergency: formIsEmergency,
       };
 
-      await api.createCampaign(input);
+      if (editingCampaignId) {
+        await api.updateCampaign(editingCampaignId, {
+          ...input,
+          status: formStatus,
+        });
+      } else {
+        await api.createCampaign(input);
+      }
       setIsCreateModalOpen(false);
+      setEditingCampaignId(null);
       fetchCampaigns();
     } catch (err: any) {
-      setActionError(err.message || "Gagal membuat kampanye baru");
+      setActionError(
+        err.message ||
+          (editingCampaignId ? "Gagal memperbarui kampanye" : "Gagal membuat kampanye baru")
+      );
     } finally {
       setSubmitting(false);
     }
@@ -202,7 +258,7 @@ export default function AdminCampaignsPage() {
         </div>
 
         <button
-          onClick={() => setIsCreateModalOpen(true)}
+          onClick={openCreateModal}
           className="inline-flex items-center gap-2 rounded-xl bg-sosmas-amber px-4 py-2.5 text-xs font-bold text-sosmas-purple-deep shadow-cta hover:bg-sosmas-amber-hover transition"
         >
           <PlusCircle className="h-4 w-4" />
@@ -299,6 +355,15 @@ export default function AdminCampaignsPage() {
                           <Receipt className="h-4 w-4" />
                         </button>
 
+                        {/* Edit Campaign Action */}
+                        <button
+                          onClick={() => openEditModal(camp)}
+                          title="Edit Program"
+                          className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 hover:text-sosmas-purple"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </button>
+
                         {/* Delete Action */}
                         <button
                           onClick={() => handleDeleteCampaign(camp.id, camp.title)}
@@ -329,7 +394,7 @@ export default function AdminCampaignsPage() {
             </button>
 
             <h3 className="text-base font-bold text-slate-900">
-              Buat Program Donasi Baru
+              {editingCampaignId ? "Edit Program Donasi" : "Buat Program Donasi Baru"}
             </h3>
 
             {actionError && (
@@ -430,6 +495,21 @@ export default function AdminCampaignsPage() {
                 </label>
               </div>
 
+              {editingCampaignId && (
+                <div>
+                  <label className="font-semibold text-slate-700">Status Program</label>
+                  <select
+                    value={formStatus}
+                    onChange={(e) => setFormStatus(e.target.value as CampaignStatus)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 p-2.5 focus:border-sosmas-purple focus:outline-none"
+                  >
+                    <option value="active">Aktif</option>
+                    <option value="completed">Selesai</option>
+                    <option value="archived">Diarsipkan</option>
+                  </select>
+                </div>
+              )}
+
               <div className="pt-3 flex justify-end gap-2">
                 <button
                   type="button"
@@ -443,7 +523,11 @@ export default function AdminCampaignsPage() {
                   disabled={submitting}
                   className="rounded-xl bg-sosmas-amber px-5 py-2 font-bold text-sosmas-purple-deep hover:bg-sosmas-amber-hover transition disabled:opacity-50"
                 >
-                  {submitting ? "Menyimpan..." : "Publikasikan Kampanye"}
+                  {submitting
+                    ? "Menyimpan..."
+                    : editingCampaignId
+                    ? "Simpan Perubahan"
+                    : "Publikasikan Kampanye"}
                 </button>
               </div>
             </form>
